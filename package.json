@@ -1,8 +1,8 @@
 {
   "name": "kinko-multibiz-website",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
-  "description": "KINKO MULTIBIZ website, customer requests, marketplace and admin tools",
+  "description": "KINKO MULTIBIZ website, customer requests, marketplace, customer self-service and admin tools",
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4"
   }

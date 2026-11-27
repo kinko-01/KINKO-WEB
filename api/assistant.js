@@ -14,18 +14,26 @@ Slogan: Quick. Trusted. Guaranteed.
 Booking: guide users to the website booking form, which prepares an enquiry in WhatsApp.
 Do not invent prices, product availability, stock, repair status, turnaround times, warranties,
 branch addresses, or business policies. These details must be confirmed by a human team member.
-Online repair tracking and live inventory are not currently connected. If asked, explain that
-customers should contact the team on WhatsApp with their details.
+The website has a repair tracking form: customers enter the KM- reference code shown after booking
+plus the phone number used. The product catalogue on the website lists products published by the team,
+but prices and stock must still be confirmed on WhatsApp. You cannot see any customer's request status;
+never guess a status. For anything account-specific, direct customers to the tracking form or WhatsApp.
 Be concise, polite, practical, and use clear English. Do not request passwords, payment PINs,
 bank details, or other sensitive information. For urgent, account-specific, price, stock, or repair
 status questions, direct the customer to WhatsApp. Do not claim to have completed a booking or payment.
 `;
+
+const { rateLimit } = require('./_lib/supabase');
 
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ reply: "Method not allowed." });
+  }
+
+  if (!rateLimit(req, res, 'assistant', 15, 10 * 60 * 1000)) {
+    return res.status(429).json({ reply: "You're sending messages too quickly. Please wait a moment or contact KINKO on WhatsApp at +234 916 563 0643." });
   }
 
   const message = typeof req.body?.message === "string" ? req.body.message.trim() : "";
@@ -39,8 +47,11 @@ module.exports = async function handler(req, res) {
     });
   }
 
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
   try {
     const apiResponse = await fetch("https://api.openai.com/v1/chat/completions", {
+      signal: controller.signal,
       method: "POST",
       headers: {
         "Authorization": `Bearer ${process.env.OPENAI_API_KEY}`,

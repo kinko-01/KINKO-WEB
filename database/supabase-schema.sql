@@ -29,6 +29,7 @@ create table if not exists public.service_requests (
   customer_id uuid references auth.users(id) on delete set null,
   customer_name text not null,
   customer_phone text not null,
+  customer_phone_normalized text not null default '',
   service_type text not null,
   service_area text not null,
   details text not null default '',
@@ -64,7 +65,15 @@ create table if not exists public.enquiries (
 );
 
 create index if not exists service_requests_reference_idx on public.service_requests(reference_code);
-create index if not exists service_requests_phone_idx on public.service_requests(customer_phone);
+-- For databases created from an earlier version of this file:
+alter table public.service_requests add column if not exists customer_phone_normalized text not null default '';
+update public.service_requests
+set customer_phone_normalized = case
+  when regexp_replace(customer_phone, '\D', '', 'g') like '234%' and length(regexp_replace(customer_phone, '\D', '', 'g')) >= 13
+    then '0' || substr(regexp_replace(customer_phone, '\D', '', 'g'), 4)
+  else regexp_replace(customer_phone, '\D', '', 'g') end
+where customer_phone_normalized = '';
+create index if not exists service_requests_phone_idx on public.service_requests(customer_phone_normalized);
 create index if not exists products_active_idx on public.products(is_active, category);
 create index if not exists orders_created_idx on public.orders(created_at desc);
 
@@ -88,11 +97,12 @@ alter table public.service_requests enable row level security;
 alter table public.orders enable row level security;
 alter table public.enquiries enable row level security;
 
--- Customers can read/update their own profile. Admin reads/writes are performed by server API.
+-- Customers can read their own profile. Profile updates are NOT allowed from the client,
+-- because a user could otherwise change their own role to 'admin'. Writes go through the server API.
 drop policy if exists "profile owner read" on public.profiles;
 create policy "profile owner read" on public.profiles for select to authenticated using (auth.uid() = id);
 drop policy if exists "profile owner update" on public.profiles;
-create policy "profile owner update" on public.profiles for update to authenticated using (auth.uid() = id) with check (auth.uid() = id);
+revoke update on public.profiles from anon, authenticated;
 
 -- Public storefront may read active products only. Server API handles all writes.
 drop policy if exists "public read active products" on public.products;
@@ -100,3 +110,29 @@ create policy "public read active products" on public.products for select to ano
 
 -- No direct public reads of requests/orders/enquiries. Server endpoints validate identity/admin access.
 -- Service-role server key bypasses RLS and must never be exposed in browser code.
+
+-- ============================================================
+-- Marketplace upgrade (safe to re-run)
+-- ============================================================
+alter table public.products add column if not exists brand text not null default '';
+alter table public.products add column if not exists condition text not null default 'New';
+alter table public.products add column if not exists images jsonb not null default '[]'::jsonb;
+
+create table if not exists public.testimonials (
+  id uuid primary key default gen_random_uuid(),
+  customer_name text not null,
+  quote text not null,
+  service text not null default '',
+  is_published boolean not null default true,
+  created_at timestamptz not null default now()
+);
+alter table public.testimonials enable row level security;
+drop policy if exists "public read published testimonials" on public.testimonials;
+create policy "public read published testimonials" on public.testimonials for select to anon, authenticated using (is_published = true);
+
+-- Public bucket for product photos. Uploads happen through short-lived signed URLs issued by the admin API.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('product-images', 'product-images', true, 3145728, array['image/jpeg','image/png','image/webp'])
+on conflict (id) do update set public = true, file_size_limit = 3145728, allowed_mime_types = array['image/jpeg','image/png','image/webp'];
+
+create index if not exists products_created_idx on public.products(created_at desc);
