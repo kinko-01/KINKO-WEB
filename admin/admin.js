@@ -40,7 +40,7 @@ async function loadDashboard(){
     $('productCount').textContent=dashboardData.products.length;
     $('orderCount').textContent=dashboardData.orders.length;
     $('enquiryCount').textContent=dashboardData.enquiries.filter(x=>x.status==='new').length;
-    renderProducts();renderRequests();renderOrders();renderEnquiries();renderReviews();renderDeliveries();renderCampaigns();renderInstallments();
+    renderProducts();renderRequests();renderOrders();renderEnquiries();renderReviews();
   }catch(err){alert(err.message);if(/sign in|session|administrator/i.test(err.message))logout();}
 }
 
@@ -119,11 +119,6 @@ function renderRequests(){
     try{await act('update_request',{id,status:document.querySelector(`[data-request-status="${id}"]`).value,admin_note:document.querySelector(`[data-request-note="${id}"]`).value});await loadDashboard();}catch(e){alert(e.message);}
   }));
 }
-$('createOrderForm')?.addEventListener('submit',async e=>{
-  e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));
-  try{const result=await act('create_order',d);$('createOrderMessage').textContent=`Order created. Reference: ${result.order_code}. Give this code and the tracking instructions to the customer.`;f.reset();await loadDashboard();}
-  catch(err){$('createOrderMessage').textContent=err.message;}
-});
 function renderOrders(){
   $('orderList').innerHTML=dashboardData.orders.map(o=>`<article class="record"><strong>${safe(o.order_code)} · ${safe(o.customer_name)}</strong><small>${safe(o.customer_phone)} · ₦${Number(o.total_ngn).toLocaleString('en-NG')}</small><p>${safe(o.service_area)} · ${new Date(o.created_at).toLocaleString()}</p><label>Status<select data-order-status="${o.id}">${options(orderStatuses,o.status)}</select></label><button class="primary" data-save-order="${o.id}">Update order</button></article>`).join('')||'<p>No orders yet. Online checkout is not enabled in this release; basket enquiries arrive under Customer enquiries.</p>';
   document.querySelectorAll('[data-save-order]').forEach(b=>b.addEventListener('click',async()=>{
@@ -154,49 +149,6 @@ $('reviewForm').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.currentTarget;const d=Object.fromEntries(new FormData(f));d.is_published=f.elements.is_published.checked;if(!d.id)delete d.id;
   try{await act('save_testimonial',d);$('reviewMessage').textContent='Testimonial saved.';f.reset();f.elements.is_published.checked=true;await loadDashboard();}
   catch(err){$('reviewMessage').textContent=err.message;}
-});
-
-
-
-// ---------- administrator approval of instalment requests ----------
-function renderInstallments(){
-  const host=$('installmentList'); if(!host)return;
-  const orderById=new Map((dashboardData.orders||[]).map(o=>[o.id,o]));
-  host.innerHTML=(dashboardData.installments||[]).map(plan=>{
-    const order=orderById.get(plan.order_id);
-    const state=plan.status==='pending_review'?'Awaiting approval':plan.status.replaceAll('_',' ');
-    return `<article class="record"><strong>${safe(order?.order_code||'Order record')} · ${safe(order?.customer_name||'Customer')}</strong><small>${safe(order?.customer_phone||'')} · ${state}</small><p>Order total: ₦${Number(plan.total_ngn).toLocaleString('en-NG')}<br>Proposed deposit: ₦${Number(plan.deposit_ngn).toLocaleString('en-NG')}<br>${Number(plan.installment_count)} monthly instalments<br>${safe(plan.terms_note||'No additional details supplied')}</p>${plan.status==='pending_review'?`<div class="row-actions"><button class="primary" data-installment-review="approved" data-installment-id="${plan.id}">Approve request</button><button class="outline danger" data-installment-review="declined" data-installment-id="${plan.id}">Decline</button></div>`:''}</article>`;
-  }).join('')||'<p>No instalment requests yet.</p>';
-  host.querySelectorAll('[data-installment-review]').forEach(button=>button.addEventListener('click',async()=>{
-    const decision=button.dataset.installmentReview;
-    const label=decision==='approved'?'approve':'decline';
-    if(!confirm(`Are you sure you want to ${label} this instalment request?`))return;
-    try{await act('review_installment',{id:button.dataset.installmentId,status:decision});await loadDashboard();}
-    catch(error){alert(error.message);}
-  }));
-}
-
-// ---------- deliveries and promotional campaigns ----------
-function renderDeliveries(){
-  const host=$('deliveryAdminList'); if(!host)return;
-  host.innerHTML=(dashboardData.deliveries||[]).map(d=>`<article class="record"><strong>${safe(d.delivery_code)} · ${safe(d.customer_name)}</strong><small>${safe(d.order_code)} · ${safe(d.customer_phone)}</small><p>${safe(d.carrier)} · ${safe(d.status)}${d.estimated_delivery?' · ETA '+safe(d.estimated_delivery):''}</p><p>${safe(d.delivery_note||'')}</p><button class="outline" data-delivery-edit="${d.id}">Edit delivery update</button></article>`).join('')||'<p>No deliveries recorded yet.</p>';
-  host.querySelectorAll('[data-delivery-edit]').forEach(b=>b.addEventListener('click',()=>{const d=dashboardData.deliveries.find(x=>x.id===b.dataset.deliveryEdit),f=$('deliveryAdminForm');['id','delivery_code','order_code','customer_name','customer_phone','carrier','status','tracking_url','delivery_note','estimated_delivery'].forEach(k=>f.elements[k].value=d[k]||'');f.scrollIntoView({behavior:'smooth'});}));
-}
-$('deliveryAdminForm')?.addEventListener('submit',async e=>{
-  e.preventDefault();const f=e.currentTarget;const d=Object.fromEntries(new FormData(f));if(!d.id)delete d.id;
-  try{await act('save_delivery',d);$('deliveryAdminMessage').textContent='Delivery record saved. Share the delivery code and registered phone number with the customer.';f.reset();f.elements.carrier.value='KINKO delivery';await loadDashboard();}
-  catch(err){$('deliveryAdminMessage').textContent=err.message;}
-});
-function renderCampaigns(){
-  const host=$('campaignList');if(!host)return;
-  host.innerHTML=(dashboardData.campaigns||[]).map(c=>`<article class="record"><strong>${safe(c.title)}</strong><small>${c.is_active?'Published':'Hidden'}${c.code?' · Code: '+safe(c.code):''}</small><p>${safe(c.message)}</p><div class="row-actions"><button class="outline" data-campaign-edit="${c.id}">Edit</button><button class="outline danger" data-campaign-delete="${c.id}">Delete</button></div></article>`).join('')||'<p>No campaigns created yet.</p>';
-  host.querySelectorAll('[data-campaign-edit]').forEach(b=>b.addEventListener('click',()=>{const c=dashboardData.campaigns.find(x=>x.id===b.dataset.campaignEdit),f=$('campaignForm');['id','title','message','code'].forEach(k=>f.elements[k].value=c[k]||'');f.elements.is_active.checked=!!c.is_active;f.elements.starts_at.value=c.starts_at?new Date(c.starts_at).toISOString().slice(0,16):'';f.elements.ends_at.value=c.ends_at?new Date(c.ends_at).toISOString().slice(0,16):'';f.scrollIntoView({behavior:'smooth'});}));
-  host.querySelectorAll('[data-campaign-delete]').forEach(b=>b.addEventListener('click',async()=>{if(!confirm('Delete this campaign?'))return;try{await act('delete_campaign',{id:b.dataset.campaignDelete});await loadDashboard();}catch(err){alert(err.message);}}));
-}
-$('campaignForm')?.addEventListener('submit',async e=>{
-  e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));d.is_active=f.elements.is_active.checked;if(!d.id)delete d.id;
-  try{await act('save_campaign',d);$('campaignMessage').textContent='Campaign saved.';f.reset();await loadDashboard();}
-  catch(err){$('campaignMessage').textContent=err.message;}
 });
 
 (async()=>{token=sessionStorage.getItem('kinko_admin_token')||'';if(token){$('loginView').classList.add('hidden');$('dashboardView').classList.remove('hidden');await loadDashboard();}})();

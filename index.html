@@ -34,7 +34,7 @@
         <a href="#marketplace">Marketplace</a>
         <a href="#sell">Sell / Swap</a>
         <a href="#tracking">Track request</a>
-        <a href="#customer-hub">Customer hub</a>
+        <a href="#locations">Locations</a>
         <a href="#about">About</a>
         <a class="nav-cta" href="#booking">Book a service</a>
       </div>
@@ -76,12 +76,12 @@
     <section class="section container" id="services">
       <div class="section-heading"><div><span class="eyebrow">WHAT WE DO</span><h2>Services built around <span>you.</span></h2></div><p>From keeping your device in good condition to bringing your business ideas online, we're ready to help.</p></div>
       <div class="service-grid">
-        <article class="service-card"><div class="service-icon">📱</div><h3>Mobile Phone Repair</h3><p>Support for screen, battery, charging, hardware and software-related phone issues.</p><a href="#booking" data-service="Mobile Phone Repair">Book a repair ↗</a></article>
-        <article class="service-card"><div class="service-icon">🔄</div><h3>Phone Sales, Buying &amp; Swap</h3><p>Enquire about buying, selling or swapping new and fairly used mobile phones.</p><a href="#booking" data-service="Phone Sales / Swap / Buying">Make an enquiry ↗</a></article>
-        <article class="service-card"><div class="service-icon">♻️</div><h3>Decluttering</h3><p>Get in touch about turning unused phones, gadgets and selected household items into value.</p><a href="#booking" data-service="Decluttering">Get started ↗</a></article>
-        <article class="service-card"><div class="service-icon">💻</div><h3>Programming &amp; Web</h3><p>Website development, business web presence and custom digital project enquiries.</p><a href="#booking" data-service="Programming / Web Development">Discuss a project ↗</a></article>
-        <article class="service-card"><div class="service-icon">🎨</div><h3>Graphic Design</h3><p>Logos, flyers, posters, banners, business cards and social media designs.</p><a href="#booking" data-service="Graphic Design">Request a design ↗</a></article>
-        <article class="service-card"><div class="service-icon">🎧</div><h3>Accessories &amp; More</h3><p>Ask about phone accessories, screen guards, cases and other available services.</p><a href="#booking" data-service="Accessories / Other">Make an enquiry ↗</a></article>
+        <article class="service-card"><div class="service-icon">📱</div><span class="card-number">01</span><h3>Mobile Phone Repair</h3><p>Support for screen, battery, charging, hardware and software-related phone issues.</p><a href="#booking" data-service="Mobile Phone Repair">Book a repair ↗</a></article>
+        <article class="service-card"><div class="service-icon">🔄</div><span class="card-number">02</span><h3>Phone Sales, Buying &amp; Swap</h3><p>Enquire about buying, selling or swapping new and fairly used mobile phones.</p><a href="#booking" data-service="Phone Sales / Swap / Buying">Make an enquiry ↗</a></article>
+        <article class="service-card"><div class="service-icon">♻️</div><span class="card-number">03</span><h3>Decluttering</h3><p>Get in touch about turning unused phones, gadgets and selected household items into value.</p><a href="#booking" data-service="Decluttering">Get started ↗</a></article>
+        <article class="service-card"><div class="service-icon">💻</div><span class="card-number">04</span><h3>Programming &amp; Web</h3><p>Website development, business web presence and custom digital project enquiries.</p><a href="#booking" data-service="Programming / Web Development">Discuss a project ↗</a></article>
+        <article class="service-card"><div class="service-icon">🎨</div><span class="card-number">05</span><h3>Graphic Design</h3><p>Logos, flyers, posters, banners, business cards and social media designs.</p><a href="#booking" data-service="Graphic Design">Request a design ↗</a></article>
+        <article class="service-card"><div class="service-icon">🎧</div><span class="card-number">06</span><h3>Accessories &amp; More</h3><p>Ask about phone accessories, screen guards, cases and other available services.</p><a href="#booking" data-service="Accessories / Other">Make an enquiry ↗</a></article>
       </div>
     </section>
 
@@ -125,23 +125,18 @@
 
     <section class="tracking-section" id="tracking"><div class="container tracking-layout"><div><span class="eyebrow">SERVICE UPDATES</span><h2>Track a service <span>request.</span></h2><p>Enter the reference code you received and the same phone number used when submitting the request.</p></div><form id="trackForm" class="tracking-form"><label>Reference code<input name="reference" placeholder="e.g. KM-A1B2C3D4E5F6" required></label><label>Phone number<input name="phone" type="tel" placeholder="Phone number used for request" required></label><button class="button button-primary" type="submit">Check status ↗</button><p id="trackResult" class="form-status" role="status" aria-live="polite">Tracking becomes available after the database is configured.</p></form></div></section>
 
-    <section class="section container" id="promotions" aria-live="polite">
-      <div class="section-heading"><div><span class="eyebrow">KINKO UPDATES</span><h2>Offers &amp; <span>promotions.</span></h2></div><p>Current campaigns published by the KINKO team. Check the stated terms and availability before ordering.</p></div>
-      <div class="campaign-grid" id="campaignGrid"><p class="catalogue-note">Loading current offers…</p></div>
-    </section>
-
-    <section class="section container customer-hub" id="customer-hub">
-      <div class="section-heading"><div><span class="eyebrow">CUSTOMER SELF-SERVICE</span><h2>Your KINKO <span>customer hub.</span></h2></div><p>Manage saved products, register an eligible purchase for warranty and check delivery progress using the details supplied by KINKO.</p></div>
-      <div class="hub-grid">
-        <article class="hub-card"><span class="eyebrow">SAVED ITEMS</span><h3>Your wishlist</h3><p>Save products on this device and return to them later. Your wishlist is stored in this browser.</p><div id="wishlistItems" class="wishlist-items"><p class="catalogue-note">No saved products yet.</p></div></article>
-        <article class="hub-card"><span class="eyebrow">ORDER UPDATES</span><h3>Track an order</h3><form id="orderTrackForm" class="hub-form"><label>Order code<input name="code" placeholder="e.g. KO-1234567890" required maxlength="40"></label><label>Phone number<input name="phone" type="tel" required maxlength="25"></label><button class="button button-primary" type="submit">Track order</button><p class="form-status" id="orderTrackResult" role="status" aria-live="polite"></p></form></article>
-        <article class="hub-card"><span class="eyebrow">DELIVERY UPDATES</span><h3>Track a delivery</h3><form id="deliveryForm" class="hub-form"><label>Delivery code<input name="code" placeholder="e.g. KD-123456" required maxlength="40"></label><label>Phone number<input name="phone" type="tel" required maxlength="25"></label><button class="button button-primary" type="submit">Track delivery</button><p class="form-status" id="deliveryResult" role="status" aria-live="polite"></p></form></article>
-        <article class="hub-card"><span class="eyebrow">PRODUCT PROTECTION</span><h3>Register a warranty</h3><p>Use the order code and warranty duration confirmed on your receipt or by KINKO. Registration is checked against the order record.</p><form id="warrantyForm" class="hub-form"><label>Order code<input name="order_code" required maxlength="40"></label><label>Full name<input name="name" required maxlength="80" autocomplete="name"></label><label>Phone number<input name="phone" type="tel" required maxlength="25" autocomplete="tel"></label><label>Product name<input name="product_name" required maxlength="120"></label><label>Serial number (if available)<input name="serial_number" maxlength="120"></label><div class="form-row"><label>Purchase date<input name="purchase_date" type="date" required></label><label>Warranty duration<select name="warranty_months" required><option value="">Select confirmed period</option><option value="1">1 month</option><option value="3">3 months</option><option value="6">6 months</option><option value="12">12 months</option><option value="24">24 months</option><option value="36">36 months</option></select></label></div><button class="button button-primary" type="submit">Register warranty</button><p class="form-status" id="warrantyResult" role="status" aria-live="polite"></p></form></article>
-        <article class="hub-card"><span class="eyebrow">ADMIN-APPROVED PAYMENT PLAN</span><h3>Request instalment payment</h3><p>Instalment arrangements are considered individually and require KINKO administrator approval. Submitting this form is a request only; do not assume approval until our team confirms it.</p><form id="installmentForm" class="hub-form"><label>Order code<input name="order_code" placeholder="e.g. KO-1A2B3C4D5E" maxlength="40" required></label><label>Phone number on the order<input name="phone" type="tel" maxlength="25" required></label><div class="form-row"><label>Number of monthly instalments<select name="installment_count" required><option value="">Choose plan</option><option value="2">2 months</option><option value="3">3 months</option><option value="4">4 months</option><option value="6">6 months</option><option value="9">9 months</option><option value="12">12 months</option></select></label><label>Proposed deposit (₦)<input name="deposit_ngn" type="number" min="0" step="100" value="0" required></label></div><label>Additional details (optional)<textarea name="terms_note" rows="2" maxlength="500" placeholder="Tell us any preferred payment dates or details"></textarea></label><button class="button button-primary" type="submit">Submit for admin approval</button><p id="installmentResult" class="form-status" role="status" aria-live="polite">KINKO will review your request and contact you. No instalment plan is active until approved.</p></form></article>
+    <section class="location-section" id="locations">
+      <div class="container">
+        <div class="section-heading light-heading"><div><span class="eyebrow">WHERE WE SERVE</span><h2>Closer to <span>your location.</span></h2></div><p>Choose the service area that is most convenient for you. Exact street addresses and branch pins are not currently published.</p></div>
+        <div class="location-grid">
+          <article class="location-card"><span class="location-pin">01 / EKITI</span><div class="pin-icon">⌖</div><h3>Ado Ekiti</h3><p>Ekiti State, Nigeria</p><a href="#booking" data-location="Ado Ekiti">Select this area ↗</a></article>
+          <article class="location-card"><span class="location-pin">02 / EKITI</span><div class="pin-icon">⌖</div><h3>Iyin Ekiti</h3><p>Ekiti State, Nigeria</p><a href="#booking" data-location="Iyin Ekiti">Select this area ↗</a></article>
+          <article class="location-card"><span class="location-pin">03 / ONDO</span><div class="pin-icon">⌖</div><h3>Akure</h3><p>Ondo State, Nigeria · FUTA area</p><a href="#booking" data-location="Akure">Select this area ↗</a></article>
+        </div>
+        <p class="location-disclaimer">These are service coverage areas, not verified street addresses or confirmed walk-in branch locations. Please contact KINKO to confirm arrangements before visiting.</p>
       </div>
     </section>
 
-    
     <section class="section about-section container" id="about">
       <div class="about-symbol"><img src="logo.png" alt="KINKO MULTIBIZ logo" width="240" height="240" loading="lazy"><small>KINKO MULTIBIZ</small></div>
       <div class="about-copy"><span class="eyebrow">ABOUT KINKO MULTIBIZ</span><h2>Quick. Trusted.<br><span>Guaranteed.</span></h2><p>KINKO MULTIBIZ brings together mobile phone services, buying and selling, decluttering, programming and graphic design. Our goal is to make useful services easier to access and customer enquiries easier to manage.</p><a class="text-link" href="#booking">Talk to our team ↗</a></div>
@@ -177,7 +172,7 @@
         <details><summary>Where does KINKO MULTIBIZ provide services?</summary><p>Our listed service areas are Ado Ekiti, Iyin Ekiti and Akure. Contact us to confirm the arrangement for your specific request.</p></details>
         <details><summary>Can I get a repair price before booking?</summary><p>Send your phone model and a description of the issue. The team can review your enquiry and confirm an estimate. Final pricing may depend on inspection.</p></details>
         <details><summary>Can I ask about buying or swapping a phone?</summary><p>Yes. Tell us the phone model and whether you want to buy, sell or swap. Availability and valuation must be confirmed by the team.</p></details>
-        <details><summary>Can I track a repair online?</summary><p>Use the service tracking form with your reference code, or the customer hub to check a delivery using its delivery code. Both require the matching phone number.</p></details>
+        <details><summary>Can I track a repair online?</summary><p>Use the Track a service request section with the reference code and phone number supplied when your request was recorded. Availability depends on the database being configured.</p></details>
       </div>
     </section>
   </main>

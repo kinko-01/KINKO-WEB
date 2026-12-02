@@ -241,24 +241,3 @@ dialog.drawer h3{margin:0 40px 6px 0;font-size:1.3rem}
 @media(max-width:850px){.sell-layout{grid-template-columns:1fr;gap:34px}.pd-grid{grid-template-columns:1fr}.market-toolbar{grid-template-columns:1fr 1fr}.search-box{grid-column:1/-1}}
 @media(max-width:620px){.product-media .badge{top:auto;bottom:10px;right:auto;left:10px}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.product-card-body{padding:11px}.product-actions{grid-template-columns:1fr}.mini-btn[data-open]{display:none}.review-grid{grid-template-columns:1fr}.pd-info{padding:20px}.wa-float{right:14px;bottom:72px;width:48px;height:48px}dialog.drawer{max-width:100vw;border-radius:0}.sell-section{padding:60px 0}}
 @media(prefers-reduced-motion:reduce){.product-card,.product-card img,.wa-float{transition:none}}
-
-/* Phase 3 customer commerce features */
-.campaign-grid,.hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.campaign-card,.hub-card{background:var(--surface, #191919);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:24px}
-.campaign-card h3,.hub-card h3{margin:10px 0;font-size:1.25rem}
-.campaign-card p,.hub-card p{color:var(--muted, #aaa);line-height:1.65}
-.promo-code{display:inline-block;margin-top:8px;padding:8px 12px;border:1px dashed #ffc928;border-radius:8px;color:#ffc928}
-.customer-hub{scroll-margin-top:90px}
-.hub-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
-.hub-card .hub-form{display:grid;gap:12px;margin-top:18px}
-.hub-card label{display:grid;gap:6px;font-size:.9rem}
-.hub-card input,.hub-card select{width:100%;min-width:0;padding:12px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:#101010;color:#fff;font:inherit}
-.hub-note{display:block;margin-top:14px;color:var(--muted, #aaa);line-height:1.5}
-.wishlist-items{display:grid;gap:10px;margin-top:14px}
-.wishlist-line{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid rgba(255,255,255,.1);padding:10px 0}
-.wishlist-line span{font-weight:600}
-.track-result-card{margin-top:10px;padding:14px;border-radius:10px;background:rgba(255,201,40,.08);border:1px solid rgba(255,201,40,.28);line-height:1.6}
-.track-result-card small{display:block;color:var(--muted, #aaa);margin-top:8px}
-.track-result-card a{color:#ffc928}
-.product-actions{flex-wrap:wrap}
-@media(max-width:760px){.campaign-grid,.hub-grid{grid-template-columns:1fr}.campaign-card,.hub-card{padding:18px}.wishlist-line{align-items:flex-start;flex-direction:column}}

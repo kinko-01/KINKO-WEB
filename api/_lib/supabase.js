@@ -3,14 +3,14 @@ const { createClient } = require('@supabase/supabase-js');
 function getAdminClient() {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) throw new Error('Set SUPABASE_URL and SUPABASE_SECRET_KEY in Vercel.');
+  if (!url || !key) throw new Error('Set SUPABASE_URL and SUPABASE_SECRET_KEY in your hosting environment.');
   return createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
 }
 
 function getPublicClient() {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY;
-  if (!url || !key) throw new Error('Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in Vercel.');
+  if (!url || !key) throw new Error('Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in your hosting environment.');
   return createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
 }
 

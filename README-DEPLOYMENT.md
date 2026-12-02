@@ -119,7 +119,6 @@ Re-run `database/supabase-schema.sql` once. It adds product brand/condition/phot
 - `GET /api/admin-data` — protected admin data
 - `POST /api/admin-data` — protected product and status updates
 - `POST /api/assistant` — KINKO AI assistant
-- `POST /api/installments` — submit an instalment request for administrator review
 - `POST /api/enquiries` — save a basket / product enquiry
 - `GET /api/testimonials` — published testimonials
 
@@ -135,22 +134,17 @@ Re-run `database/supabase-schema.sql` once. It adds product brand/condition/phot
 - This package does not process online payments. Confirm payment arrangements directly through trusted business channels.
 
 
-## Phase 3 commerce features (new)
+## Render deployment (Web Service)
 
-Run `database/phase3-commerce-migration.sql` in Supabase SQL Editor **after** the main `database/supabase-schema.sql`. This adds:
-- Customer wishlist saved locally in the visitor's browser.
-- Public delivery tracking by delivery code + matching phone number. Admins create/update delivery records in `/admin/` after an order exists.
-- Warranty registration verified against an existing order code and matching customer phone. The warranty duration must match what KINKO confirmed on the receipt.
-- Admin-managed promotional campaigns displayed on the public website.
-- Payment status and administrator-reviewed instalment request workflow.
+This package includes `server.js`, an Express entry point that serves the website and routes the existing `/api/*` endpoints. Deploy it as a **Web Service**, not a Static Site.
 
-The customer hub is a self-service area, not yet a full customer login/account portal. Buy Now, Pay Later has been removed. Customers can submit an instalment request against an existing order; every request is saved as `pending_review` and must be approved or declined by an administrator in `/admin/`. Approval records the business decision only; it does not collect money, activate automatic debits, or guarantee a payment schedule. KINKO must contact the customer to confirm the agreed terms and payment instructions.
+1. Push the contents of this package to your GitHub `phase2-upgrade` branch. Keep `server.js`, `package.json`, `api/`, `admin/`, and `database/` at the repository root.
+2. In Render, create a **New + → Web Service** and connect the `kinko-01/KINKO-WEB` repository. Select `phase2-upgrade` for the first test deployment.
+3. Set **Root Directory** to blank (repository root).
+4. Set **Runtime** to Node.
+5. Set **Build Command** to `npm install`.
+6. Set **Start Command** to `npm start`.
+7. Add environment variables in Render → your service → Environment: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, and `OPENAI_API_KEY` (AI key optional). `OPENAI_MODEL` is optional. Use the values from your own provider dashboards; never commit secret keys to GitHub.
+8. Deploy, then test `/health`, the home page, booking, admin login, products, repair tracking, and AI chat.
 
-### Phase 3 preview test checklist
-1. Run the Phase 3 SQL migration successfully. If you already ran it, you can run it again; the statements are designed to be repeatable.
-2. In `/admin/`, create an order record first (the current website basket still creates an enquiry, not a paid order). Give the generated `KO-...` code to the customer. The customer can use it with the same phone number under Track an order.
-3. Create a delivery record using that order code and the same customer phone; test public delivery tracking.
-4. Register warranty using a valid existing order code and matching phone.
-5. Publish a campaign in the admin dashboard and verify it appears under Offers & Promotions.
-6. Save a product to the wishlist and verify it remains after refreshing the same browser.
-7. Re-test booking, WhatsApp, KINKO AI, catalogue, basket and admin access.
+The `SUPABASE_SECRET_KEY` must remain server-side. Do not put it in browser JavaScript or public environment variables. A successful Render deploy does not by itself prove that Supabase tables, RLS policies, admin user, or OpenAI billing are configured correctly; test those features individually.

@@ -1,9 +1,17 @@
 {
   "name": "kinko-multibiz-website",
-  "version": "3.0.0",
+  "version": "2.1.0",
   "private": true,
-  "description": "KINKO MULTIBIZ website, customer requests, marketplace, customer self-service and admin tools",
+  "description": "KINKO MULTIBIZ website, customer requests, marketplace and admin tools - Render Web Service",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
-    "@supabase/supabase-js": "^2.57.4"
+    "@supabase/supabase-js": "^2.57.4",
+    "express": "^4.21.2"
   }
 }

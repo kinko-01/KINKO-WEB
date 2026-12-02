@@ -178,7 +178,6 @@ function productCard(p) {
       <div class="product-price">${price}</div>
       <div class="product-actions">
         <button class="mini-btn" type="button" data-open="${escapeAttribute(p.id)}">Details</button>
-        <button class="mini-btn" type="button" data-wish="${escapeAttribute(p.id)}" aria-label="Save ${escapeAttribute(p.name)} to wishlist">♡ Save</button>
         <button class="mini-btn mini-primary" type="button" data-add="${escapeAttribute(p.id)}" ${sold ? 'disabled' : ''}>${sold ? 'Sold out' : 'Add to basket'}</button>
       </div>
     </div>
@@ -223,7 +222,7 @@ async function loadPublicProducts() {
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Catalogue unavailable");
     market.all = data.products || [];
-    renderChips(); renderProducts(); renderWishlist();
+    renderChips(); renderProducts();
     const m = location.hash.match(/^#product-([0-9a-f-]{36})$/i);
     if (m) openProduct(m[1], true);
   } catch { host.innerHTML = '<p class="catalogue-note">The online catalogue will be available after database setup. Please contact KINKO for current product enquiries.</p>'; }
@@ -238,7 +237,6 @@ if ($("publicProducts")) {
   $("publicProducts").addEventListener("click", e => {
     const open = e.target.closest("[data-open]"); if (open) return openProduct(open.dataset.open);
     const add = e.target.closest("[data-add]"); if (add) { addToBasket(add.dataset.add); return; }
-    const wish = e.target.closest("[data-wish]"); if (wish) { toggleWishlist(wish.dataset.wish); return; }
     if (e.target.id === "resetFilters") { market.q = ""; market.category = ""; market.condition = ""; $("productSearch").value = ""; $("conditionFilter").value = ""; renderChips(); renderProducts(); }
   });
 }
@@ -265,7 +263,6 @@ function openProduct(id, fromLink) {
       <p class="pd-note">Availability and final price are confirmed by the KINKO team before any payment.</p>
       <div class="pd-actions">
         <button class="button button-primary" type="button" data-add="${escapeAttribute(p.id)}" ${sold ? 'disabled' : ''}>${sold ? 'Sold out' : 'Add to basket'}</button>
-        <button class="button button-outline" type="button" data-wish="${escapeAttribute(p.id)}">♡ Save to wishlist</button>
         <a class="button button-outline" href="https://wa.me/${OWNER}?text=${msg}" target="_blank" rel="noopener">Ask on WhatsApp ↗</a>
         <button class="link-button" type="button" id="pdShare">Share this product</button>
       </div></div></div>`;
@@ -279,7 +276,6 @@ if (pd) {
     const th = e.target.closest("[data-thumb]");
     if (th) { $("pdMain").src = th.dataset.thumb; pd.querySelectorAll(".pd-thumbs button").forEach(b => b.classList.toggle("active", b === th)); return; }
     const add = e.target.closest("[data-add]"); if (add) { pd.close(); addToBasket(add.dataset.add); return; }
-    const wish = e.target.closest("[data-wish]"); if (wish) { toggleWishlist(wish.dataset.wish); pd.close(); return; }
     if (e.target.id === "pdShare") {
       const url = location.href;
       if (navigator.share) navigator.share({ title: document.title, url }).catch(() => {});
@@ -372,64 +368,6 @@ if (sellForm) sellForm.addEventListener("submit", async e => {
   if (blocked) fallbackLink(status, url, "Open WhatsApp to send your details");
 });
 
-// ---------- Customer hub: local wishlist, delivery tracking, warranty registration, campaigns ----------
-let wishlist = [];
-try { wishlist = JSON.parse(safeStore.get('kinko_wishlist') || '[]').filter(x => typeof x === 'string'); } catch { wishlist = []; }
-function toggleWishlist(id) {
-  wishlist = wishlist.includes(id) ? wishlist.filter(x => x !== id) : [...wishlist, id].slice(-100);
-  safeStore.set('kinko_wishlist', JSON.stringify(wishlist));
-  renderWishlist();
-}
-function renderWishlist() {
-  const host = $('wishlistItems'); if (!host) return;
-  const products = wishlist.map(productById).filter(Boolean);
-  host.innerHTML = products.length ? products.map(p => `<div class="wishlist-line"><span>${escapeHTML(p.name)}</span><div><button type="button" class="link-button" data-wish-open="${escapeAttribute(p.id)}">View</button> <button type="button" class="link-button" data-wish-remove="${escapeAttribute(p.id)}">Remove</button></div></div>`).join('') : '<p class="catalogue-note">No saved products yet. Tap ♡ Save on a product to add it here.</p>';
-  host.querySelectorAll('[data-wish-open]').forEach(b => b.addEventListener('click', () => { location.hash = 'marketplace'; openProduct(b.dataset.wishOpen); }));
-  host.querySelectorAll('[data-wish-remove]').forEach(b => b.addEventListener('click', () => toggleWishlist(b.dataset.wishRemove)));
-}
-renderWishlist();
-
-const orderTrackForm = $('orderTrackForm');
-if (orderTrackForm) orderTrackForm.addEventListener('submit', async e => {
-  e.preventDefault(); const host = $('orderTrackResult'); host.textContent = 'Checking order…';
-  try {
-    const data = await postJSON('/api/order-track', Object.fromEntries(new FormData(orderTrackForm)));
-    const o = data.order;
-    const labels = {pending:'Pending confirmation',confirmed:'Confirmed',processing:'Processing',ready:'Ready',completed:'Completed',cancelled:'Cancelled'};
-    host.innerHTML = `<div class="track-result-card"><strong>${escapeHTML(o.order_code)}</strong><p>Status: <b>${escapeHTML(labels[o.status] || o.status)}</b><br>Service area: ${escapeHTML(o.service_area)}<br>Payment status: ${escapeHTML(o.payment_status || 'unpaid')}</p><small>Order total: ${naira(o.total_ngn)} · Updated: ${new Date(o.updated_at).toLocaleString()}</small></div>`;
-  } catch (err) { host.textContent = err.message; }
-});
-
-const deliveryForm = $('deliveryForm');
-if (deliveryForm) deliveryForm.addEventListener('submit', async e => {
-  e.preventDefault(); const host = $('deliveryResult'); host.textContent = 'Checking delivery…';
-  try {
-    const data = await postJSON('/api/delivery', Object.fromEntries(new FormData(deliveryForm)));
-    const d = data.delivery;
-    const labels = {processing:'Processing',dispatched:'Dispatched',in_transit:'In transit',out_for_delivery:'Out for delivery',delivered:'Delivered',delivery_issue:'Delivery issue — contact KINKO'};
-    host.innerHTML = `<div class="track-result-card"><strong>${escapeHTML(d.delivery_code)}</strong><p>Order: ${escapeHTML(d.order_code)}<br>Carrier: ${escapeHTML(d.carrier)}<br>Status: <b>${escapeHTML(labels[d.status] || d.status)}</b></p>${d.estimated_delivery ? `<small>Estimated delivery: ${escapeHTML(d.estimated_delivery)}</small>` : ''}${d.delivery_note ? `<p>${escapeHTML(d.delivery_note)}</p>` : ''}${d.tracking_url ? `<a href="${escapeAttribute(d.tracking_url)}" target="_blank" rel="noopener">Open carrier tracking ↗</a>` : ''}<small>Updated: ${new Date(d.updated_at).toLocaleString()}</small></div>`;
-  } catch (err) { host.textContent = err.message; }
-});
-
-const warrantyForm = $('warrantyForm');
-if (warrantyForm) warrantyForm.addEventListener('submit', async e => {
-  e.preventDefault(); const host = $('warrantyResult'); host.textContent = 'Registering warranty…';
-  try {
-    const result = await postJSON('/api/warranty', Object.fromEntries(new FormData(warrantyForm)));
-    host.textContent = `Warranty registered. Your reference is ${result.warranty_code}. Coverage expiry: ${result.expires_at}. Keep this reference with your receipt.`;
-    warrantyForm.reset();
-  } catch (err) { host.textContent = err.message; }
-});
-
-async function loadCampaigns() {
-  const host = $('campaignGrid'); if (!host) return;
-  try {
-    const data = await (await fetch('/api/campaigns')).json();
-    host.innerHTML = (data.campaigns || []).map(c => `<article class="campaign-card"><span class="eyebrow">LIMITED OFFER</span><h3>${escapeHTML(c.title)}</h3><p>${escapeHTML(c.message)}</p>${c.code ? `<strong class="promo-code">Code: ${escapeHTML(c.code)}</strong>` : ''}</article>`).join('') || '<p class="catalogue-note">There are no active promotions right now. Check back soon or contact us for current offers.</p>';
-  } catch { host.innerHTML = '<p class="catalogue-note">Promotions are temporarily unavailable.</p>'; }
-}
-loadCampaigns();
-
 // ---------- Testimonials ----------
 async function loadTestimonials() {
   const host = $("reviewGrid"); if (!host) return;
@@ -458,28 +396,4 @@ if (trackForm) trackForm.addEventListener("submit", async event => {
     const labels = {received:'Received',reviewing:'Reviewing',in_progress:'In progress',ready:'Ready',completed:'Completed',cancelled:'Cancelled'};
     resultHost.innerHTML = `<div class="track-result-card"><strong>${escapeHTML(item.reference_code)}</strong><p>Service: ${escapeHTML(item.service_type)}<br>Area: ${escapeHTML(item.service_area)}<br>Status: <b>${escapeHTML(labels[item.status] || item.status)}</b></p><small>Last updated: ${new Date(item.updated_at).toLocaleString()}</small></div>`;
   } catch (error) { resultHost.textContent = error.message; }
-});
-
-
-// Instalment requests are proposals only and remain pending until an administrator approves them.
-const installmentForm = document.getElementById('installmentForm');
-installmentForm?.addEventListener('submit', async event => {
-  event.preventDefault();
-  const form = event.currentTarget;
-  const result = document.getElementById('installmentResult');
-  const button = form.querySelector('button[type="submit"]');
-  const payload = Object.fromEntries(new FormData(form));
-  payload.installment_count = Number(payload.installment_count);
-  payload.deposit_ngn = Number(payload.deposit_ngn);
-  button.disabled = true;
-  result.textContent = 'Submitting your request for administrator review…';
-  try {
-    const response = await fetch('/api/installments', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || 'Could not submit your request.');
-    result.textContent = data.message || 'Request submitted for admin review.';
-    form.reset();
-  } catch (error) {
-    result.textContent = error.message;
-  } finally { button.disabled = false; }
 });
