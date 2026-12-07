@@ -151,4 +151,35 @@ $('reviewForm').addEventListener('submit',async e=>{
   catch(err){$('reviewMessage').textContent=err.message;}
 });
 
+
+// Google OAuth for administrators. The callback verifies the existing admin role server-side.
+const adminGoogleButton = $('adminGoogleLoginButton');
+if (adminGoogleButton) adminGoogleButton.addEventListener('click', async () => {
+  const status = $('adminGoogleMessage'); adminGoogleButton.disabled = true;
+  if (status) status.textContent = 'Connecting to Google…';
+  try {
+    if (!window.supabase?.createClient) throw new Error('Authentication library unavailable. Refresh and try again.');
+    const response = await fetch('/api/auth-config', { cache: 'no-store' });
+    const config = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(config.error || 'Google sign-in is not configured.');
+    const client = window.supabase.createClient(config.supabaseUrl, config.publishableKey);
+    const { error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${location.origin}/auth-callback.html?next=admin` } });
+    if (error) throw error;
+  } catch (error) { if (status) status.textContent = error.message || 'Could not start Google sign-in.'; adminGoogleButton.disabled = false; }
+});
+
 (async()=>{token=sessionStorage.getItem('kinko_admin_token')||'';if(token){$('loginView').classList.add('hidden');$('dashboardView').classList.remove('hidden');await loadDashboard();}})();
+
+
+// Show/hide password on the administrator sign-in form.
+document.querySelectorAll('[data-password-toggle]').forEach(button=>{
+  button.addEventListener('click',()=>{
+    const input=document.getElementById(button.dataset.passwordToggle);
+    if(!input)return;
+    const showing=input.type==='password';
+    input.type=showing?'text':'password';
+    button.textContent=showing?'Hide':'Show';
+    button.setAttribute('aria-label',showing?'Hide password':'Show password');
+    button.setAttribute('aria-pressed',String(showing));
+  });
+});

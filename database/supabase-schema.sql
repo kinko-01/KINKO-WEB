@@ -56,6 +56,7 @@ create table if not exists public.orders (
 
 create table if not exists public.enquiries (
   id uuid primary key default gen_random_uuid(),
+  customer_id uuid references auth.users(id) on delete set null,
   customer_name text not null,
   customer_phone text not null,
   subject text not null default 'General enquiry',
@@ -63,6 +64,9 @@ create table if not exists public.enquiries (
   status text not null default 'new' check (status in ('new','contacted','closed')),
   created_at timestamptz not null default now()
 );
+
+alter table public.service_requests add column if not exists customer_id uuid references auth.users(id) on delete set null;
+alter table public.enquiries add column if not exists customer_id uuid references auth.users(id) on delete set null;
 
 create index if not exists service_requests_reference_idx on public.service_requests(reference_code);
 -- For databases created from an earlier version of this file:

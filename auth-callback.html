@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#111111"><title>Completing sign-in | KINKO MULTIBIZ"><link rel="stylesheet" href="/style.css"></head>
+<body><main class="section container page-intro"><span class="eyebrow">KINKO MULTIBIZ</span><h1>Completing your <span>Google sign-in.</span></h1><p id="oauthCallbackStatus" role="status" aria-live="polite">Please wait while we securely complete authentication.</p><p><a class="button button-primary" href="/account.html">Return to your account</a></p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async function () {
+  const status = document.getElementById('oauthCallbackStatus');
+  try {
+    if (!window.supabase || !window.supabase.createClient) throw new Error('The authentication library could not be loaded. Please try again.');
+    const response = await fetch('/api/auth-config', { cache: 'no-store' });
+    const config = await response.json();
+    if (!response.ok) throw new Error(config.error || 'Google sign-in is not configured.');
+    const client = window.supabase.createClient(config.supabaseUrl, config.publishableKey);
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('error_description')) throw new Error(url.searchParams.get('error_description'));
+    if (url.searchParams.has('code')) {
+      const { error } = await client.auth.exchangeCodeForSession(url.searchParams.get('code'));
+      if (error) throw error;
+    }
+    const { data, error } = await client.auth.getUser();
+    if (error || !data.user) throw new Error('We could not confirm your Google account. Please try again.');
+    const { data: sessionData } = await client.auth.getSession();
+    const token = sessionData.session && sessionData.session.access_token;
+    if (url.searchParams.get('next') === 'admin') {
+      if (!token) throw new Error('The administrator session could not be established. Please try again.');
+      const check = await fetch('/api/admin-data', { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
+      const result = await check.json().catch(() => ({}));
+      if (!check.ok) { await client.auth.signOut(); throw new Error(result.error || 'This Google account is not authorised for the admin dashboard.'); }
+      sessionStorage.setItem('kinko_admin_token', token);
+      status.textContent = 'Administrator access verified. Opening the dashboard…';
+      window.location.replace('/admin/?google=success');
+      return;
+    }
+    status.textContent = 'Your Google account is connected. Redirecting to your KINKO account…';
+    window.location.replace('/account.html?google=success');
+  } catch (error) {
+    status.textContent = error.message || 'Google sign-in could not be completed. Please return to your account and try again.';
+  }
+})();
+</script></body></html>

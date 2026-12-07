@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#111111"><meta name="description" content="Browse products and marketplace listings from KINKO MULTIBIZ. Search, filter, view product details and send an enquiry basket on WhatsApp."><meta name="author" content="KINKO MULTIBIZ"><meta property="og:title" content="Shop | KINKO MULTIBIZ"><meta property="og:description" content="Browse products and marketplace listings from KINKO MULTIBIZ. Search, filter, view product details and send an enquiry basket on WhatsApp."><meta property="og:type" content="website"><meta property="og:image" content="/logo.png"><meta name="robots" content="index,follow"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png"><link rel="icon" href="/logo.png" type="image/png"><link rel="stylesheet" href="/style.css"><!-- KINKO_CANONICAL --><title>Shop | KINKO MULTIBIZ</title></head><body><!-- KINKO_HEADER --><main><section class="section container page-intro"><span class="eyebrow">KINKO MARKETPLACE</span><h1>Shop <span>products.</span></h1><p>Browse items published by the KINKO team. Add products to your enquiry basket and send your list through WhatsApp. Availability and final prices are confirmed by our team.</p></section><section class="section container" id="marketplace">
+<div class="section-heading"><div><span class="eyebrow">KINKO MARKETPLACE</span><h2>Explore products and <span>marketplace.</span></h2></div><p>Browse items published by the KINKO team. Add what you like to your enquiry basket and send it on WhatsApp. Availability and final price are always confirmed by our team.</p></div>
+<div class="market-toolbar">
+<label class="search-box"><span class="sr-only">Search products</span><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24" width="18"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><input autocomplete="off" id="productSearch" maxlength="60" placeholder="Search phones, chargers, brands…" type="search"/></label>
+<select aria-label="Filter by condition" id="conditionFilter"><option value="">All conditions</option><option>New</option><option>Fairly used</option><option>UK used</option><option>Refurbished</option></select>
+<select aria-label="Sort products" id="sortSelect"><option value="new">Newest first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select>
+</div>
+<div aria-label="Categories" class="chip-row" id="categoryChips" role="group"></div>
+<p aria-live="polite" class="result-count" id="resultCount"></p>
+<div class="product-grid" id="publicProducts"><p class="catalogue-note">Loading products…</p></div>
+<div class="show-more-wrap"><button class="button button-outline is-hidden" id="showMore" type="button">Show more products</button></div>
+</section><dialog aria-label="Product details" class="modal" id="productDialog">
+<button aria-label="Close" class="modal-close" id="pdClose" type="button">×</button>
+<div id="pdBody"></div>
+</dialog><dialog aria-labelledby="bkTitle" class="modal drawer" id="basketDialog">
+<button aria-label="Close" class="modal-close" id="bkClose" type="button">×</button>
+<h3 id="bkTitle">Your enquiry basket</h3>
+<p class="drawer-note">This is an enquiry, not a payment. Our team confirms availability, final price and collection or delivery.</p>
+<div class="basket-items" id="basketItems"></div>
+<div class="basket-total"><span>Estimated total</span><strong id="basketTotal">₦0</strong></div>
+<form class="basket-form" id="basketForm">
+<label>Your name<input autocomplete="name" maxlength="80" name="name" required=""/></label>
+<label>Phone number<input autocomplete="tel" maxlength="20" name="phone" required="" type="tel"/></label>
+<button class="button button-primary submit-button" type="submit">Send basket on WhatsApp <span>↗</span></button>
+<button class="link-button" id="clearBasket" type="button">Clear basket</button>
+<p aria-live="polite" class="form-status" id="basketMsg" role="status"></p>
+</form>
+</dialog></main><!-- KINKO_FOOTER --><!-- KINKO_AI --><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/app.js" defer></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}</script></body></html>

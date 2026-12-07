@@ -55,9 +55,21 @@ async function requireAdmin(req) {
   return { supabase, user: userData.user, profile };
 }
 
+async function requireCustomer(req) {
+  let supabase;
+  try { supabase = getAdminClient(); }
+  catch { return { error: 'The authentication service is not configured yet.', status: 503 }; }
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
+  if (!token) return { error: 'Please sign in or create a customer account before continuing.', status: 401 };
+  const { data, error } = await supabase.auth.getUser(token);
+  if (error || !data.user) return { error: 'Your customer session is invalid or expired. Please sign in again.', status: 401 };
+  return { supabase, user: data.user };
+}
+
 function methodNotAllowed(res, allowed) {
   res.setHeader('Allow', allowed.join(', '));
   return res.status(405).json({ error: 'Method not allowed.' });
 }
 
-module.exports = { getAdminClient, getPublicClient, normalizePhone, rateLimit, requireAdmin, methodNotAllowed };
+module.exports = { getAdminClient, getPublicClient, normalizePhone, rateLimit, requireAdmin, requireCustomer, methodNotAllowed };
